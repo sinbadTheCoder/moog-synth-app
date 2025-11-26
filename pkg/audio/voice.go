@@ -106,14 +106,14 @@ func (v *Voice) SetOscillatorLevel(osc int, level float64) {
 }
 
 // NoteOn triggers a note on event
-func (v *Voice) NoteOn(note int, velocity int) {
+func (v *Voice) NoteOn(note, velocity int) {
+	println("[Voice] NoteOn called: note=", note, "velocity=", velocity)
 	v.midi.HandleNoteOn(note, velocity)
-	// Debug: print when note is triggered
-	println("Voice: NoteOn", note, "velocity", velocity)
 }
 
 // NoteOff triggers a note off event
 func (v *Voice) NoteOff(note int) {
+	println("[Voice] NoteOff called: note=", note)
 	v.midi.HandleNoteOff(note)
 }
 

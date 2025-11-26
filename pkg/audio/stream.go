@@ -1,6 +1,8 @@
 package audio
 
 import (
+	"log"
+
 	"github.com/gordonklaus/portaudio"
 )
 
@@ -25,6 +27,22 @@ func NewAudioStream(sampleRate float64) (*AudioStream, error) {
 		return nil, err
 	}
 
+	// Log available output devices
+	devices, err := portaudio.Devices()
+	if err == nil {
+		for i, d := range devices {
+			if d.MaxOutputChannels > 0 {
+				log.Printf("[PortAudio] Output device %d: %s (channels=%d, default=%v)", i, d.Name, d.MaxOutputChannels, d.DefaultSampleRate)
+			}
+		}
+	}
+
+	// Log default output device
+	defaultDevice, err := portaudio.DefaultOutputDevice()
+	if err == nil {
+		log.Printf("[PortAudio] Default output device: %s (channels=%d, default=%v)", defaultDevice.Name, defaultDevice.MaxOutputChannels, defaultDevice.DefaultSampleRate)
+	}
+
 	as.stream, err = portaudio.OpenDefaultStream(
 		0, // No input
 		2, // Stereo output
@@ -43,6 +61,19 @@ func (as *AudioStream) audioCallback(out [][]float32) {
 		// Scale output to 30% to avoid clipping and make it audible
 		out[0][i] = float32(left * 0.3)
 		out[1][i] = float32(right * 0.3)
+	}
+	// Log first 8 samples only if any are nonzero
+	if len(out[0]) >= 8 {
+		nonzero := false
+		for i := 0; i < 8; i++ {
+			if out[0][i] != 0 || out[1][i] != 0 {
+				nonzero = true
+				break
+			}
+		}
+		if nonzero {
+			log.Printf("[AudioCallback] First 8 samples: L=%v R=%v", out[0][:8], out[1][:8])
+		}
 	}
 }
 

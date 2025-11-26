@@ -72,7 +72,13 @@ func (s *Server) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleMessage(conn *websocket.Conn, msg Message) {
-	log.Printf("Received message: type=%s, osc=%d, note=%d, control=%v", msg.Type, msg.Osc, msg.Note, msg.Control)
+	// Add detailed logging for noteOn/noteOff
+	log.Printf("[Backend] handleMessage: type=%s, osc=%d, note=%d, control=%v", msg.Type, msg.Osc, msg.Note, msg.Control)
+	if msg.Type == "noteOn" {
+		log.Printf("[Backend] NOTE ON received: note=%d, osc=%d", msg.Note, msg.Osc)
+	} else if msg.Type == "noteOff" {
+		log.Printf("[Backend] NOTE OFF received: note=%d, osc=%d", msg.Note, msg.Osc)
+	}
 
 	voice := s.audioStream.GetVoice()
 

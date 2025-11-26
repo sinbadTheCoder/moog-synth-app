@@ -10,9 +10,16 @@
 		websocket?: WebSocket | null;
 	}
 
-	// F1 (MIDI 53) to C5 (MIDI 84) = 44 keys
-	const F1_MIDI = 53;
-	const C5_MIDI = 84;
+	// Expand keyboard range for visual fill
+	const LOWEST_MIDI = 36; // C2
+	const HIGHEST_MIDI = 84; // C6
+	const TOTAL_KEYS = HIGHEST_MIDI - LOWEST_MIDI + 1;
+
+	// For visual fill, ensure keyboard width matches TOTAL_KEYS * whiteKeyWidth
+	// For computer keyboard mapping, map asdfghjkl; to center octave
+	const QWERTY_ROW2 = ['a','s','d','f','g','h','j','k','l',';'];
+	const QWERTY_MIDI_START = 60; // Middle C (C4)
+	const QWERTY_MIDI_MAP = QWERTY_ROW2.map((key, i) => QWERTY_MIDI_START + i);
 
 	let { websocket = null }: KeyboardProps = $props();
 	let activeNotes = $state(new Set<number>());
@@ -21,19 +28,12 @@
 	function generateKeys(): KeyboardKey[] {
 		const keys: KeyboardKey[] = [];
 		const whiteKeyWidth = 20;
-		const noteNames = ['F', 'F#', 'G', 'G#', 'A', 'A#', 'B', 'C', 'C#', 'D', 'D#', 'E'];
-		
-		// Starting from F (index 5 in standard C-based octave)
-		// F=5, F#=6, G=7, G#=8, A=9, A#=10, B=11, C=0, C#=1, D=2, D#=3, E=4
-		const startOffset = 5; // Start at F
-		
+		const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 		let whiteKeyIndex = 0;
-		
-		for (let note = F1_MIDI; note <= C5_MIDI; note++) {
-			const noteIndex = (note - startOffset) % 12;
+		for (let note = LOWEST_MIDI; note <= HIGHEST_MIDI; note++) {
+			const noteIndex = note % 12;
 			const noteName = noteNames[noteIndex];
 			const isBlack = noteName.includes('#');
-			
 			if (!isBlack) {
 				keys.push({
 					note,
@@ -44,16 +44,13 @@
 				whiteKeyIndex++;
 			}
 		}
-		
-		// Add black keys with offsets between white keys
+		// Add black keys
 		whiteKeyIndex = 0;
-		for (let note = F1_MIDI; note <= C5_MIDI; note++) {
-			const noteIndex = (note - startOffset) % 12;
+		for (let note = LOWEST_MIDI; note <= HIGHEST_MIDI; note++) {
+			const noteIndex = note % 12;
 			const noteName = noteNames[noteIndex];
 			const isBlack = noteName.includes('#');
-			
 			if (isBlack) {
-				// Position black key between white keys
 				const blackKeyOffset = whiteKeyIndex * whiteKeyWidth - 6;
 				keys.push({
 					note,
@@ -65,7 +62,6 @@
 				whiteKeyIndex++;
 			}
 		}
-		
 		return keys;
 	}
 
@@ -77,46 +73,63 @@
 	$effect(() => {
 		if (!websocket) return;
 		
+		console.log('[Keyboard] WebSocket effect: adding message listener');
 		const handleMessage = (event: MessageEvent) => {
 			const msg = JSON.parse(event.data);
+			console.log('[Keyboard] Received WebSocket message:', msg);
 			if (msg.type === 'midi') {
 				if (msg.action === 'noteOn') {
+					activeNotes = new Set(activeNotes);
 					activeNotes.add(msg.note);
+					console.log('[Keyboard] MIDI noteOn received:', msg.note);
 				} else if (msg.action === 'noteOff') {
+					activeNotes = new Set(activeNotes);
 					activeNotes.delete(msg.note);
+					console.log('[Keyboard] MIDI noteOff received:', msg.note);
 				}
 			}
 		};
 		
 		websocket.addEventListener('message', handleMessage);
-		
+		websocket.addEventListener('close', () => {
+			console.warn('[Keyboard] WebSocket closed');
+		});
+		websocket.addEventListener('open', () => {
+			console.log('[Keyboard] WebSocket opened');
+		});
 		return () => {
 			websocket?.removeEventListener('message', handleMessage);
 		};
 	});
 
 	function sendNoteOn(note: number) {
+		activeNotes = new Set(activeNotes);
 		activeNotes.add(note);
-		console.log('sendNoteOn:', note, 'WebSocket state:', websocket?.readyState);
+		console.log('[Keyboard] sendNoteOn:', note, 'WebSocket state:', websocket?.readyState);
 		if (websocket && websocket.readyState === WebSocket.OPEN) {
-			console.log('Sending noteOn to backend:', note);
+			console.log('[Keyboard] Sending noteOn to backend:', note);
 			websocket.send(JSON.stringify({
 				type: 'noteOn',
 				note: note,
 				velocity: 100
 			}));
 		} else {
-			console.log('WebSocket not ready:', websocket ? websocket.readyState : 'null');
+			console.warn('[Keyboard] WebSocket not ready:', websocket ? websocket.readyState : 'null');
 		}
 	}
 
 	function sendNoteOff(note: number) {
+		activeNotes = new Set(activeNotes);
 		activeNotes.delete(note);
+		console.log('[Keyboard] sendNoteOff:', note, 'WebSocket state:', websocket?.readyState);
 		if (websocket && websocket.readyState === WebSocket.OPEN) {
+			console.log('[Keyboard] Sending noteOff to backend:', note);
 			websocket.send(JSON.stringify({
 				type: 'noteOff',
 				note: note
 			}));
+		} else {
+			console.warn('[Keyboard] WebSocket not ready:', websocket ? websocket.readyState : 'null');
 		}
 	}
 
@@ -139,10 +152,36 @@
 	function isKeyActive(note: number): boolean {
 		return activeNotes.has(note);
 	}
+
+	// Track which computer keys are currently held to avoid duplicate noteOn
+	let heldKeys = $state(new Set<string>());
+
+	$effect(() => {
+		function handleKeyDown(e: KeyboardEvent) {
+			const idx = QWERTY_ROW2.indexOf(e.key);
+			if (idx !== -1 && !heldKeys.has(e.key)) {
+				heldKeys.add(e.key);
+				sendNoteOn(QWERTY_MIDI_MAP[idx]);
+			}
+		}
+		function handleKeyUp(e: KeyboardEvent) {
+			const idx = QWERTY_ROW2.indexOf(e.key);
+			if (idx !== -1 && heldKeys.has(e.key)) {
+				heldKeys.delete(e.key);
+				sendNoteOff(QWERTY_MIDI_MAP[idx]);
+			}
+		}
+		window.addEventListener('keydown', handleKeyDown);
+		window.addEventListener('keyup', handleKeyUp);
+		return () => {
+			window.removeEventListener('keydown', handleKeyDown);
+			window.removeEventListener('keyup', handleKeyUp);
+		};
+	});
 </script>
 
 <div class="keyboard-container">
-	<div class="keyboard">
+	<div class="keyboard" style="width: {TOTAL_KEYS * 20}px;">
 		<!-- White keys -->
 		{#each whiteKeys as key}
 			<button
@@ -177,7 +216,7 @@
 	.keyboard-container {
 		width: 100%;
 		display: flex;
-		justify-content: center;
+		justify-content: flex-end; /* Changed from center to right-align */
 		padding: 0; /* Remove padding to extend to frame edge */
 		background: #1a1a1a;
 	}
@@ -194,6 +233,7 @@
 		cursor: pointer;
 		transition: all 100ms ease;
 		user-select: none;
+		outline: none;
 	}
 	
 	.white-key {
