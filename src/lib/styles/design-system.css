@@ -1,0 +1,729 @@
+/**
+ * Moog Synthesizer Design System
+ * CSS Custom Properties for Complex Patterns
+ * 
+ * This file contains CSS variables for gradients, complex shadows,
+ * and component-specific values that cannot be easily expressed
+ * in Tailwind configuration.
+ */
+
+:root {
+  /* ==================== GRADIENTS ==================== */
+  
+  /* Orange Rocker Switch - 6-stop gradient */
+  --moog-gradient-orange: linear-gradient(135deg, 
+    #FF9F5A 0%, 
+    #FF8C42 20%, 
+    #FF7A2A 40%,
+    #FF6B1A 60%, 
+    #E85A0A 80%,
+    #C04808 100%);
+  
+  /* Knob Body - Radial gradient for 3D depth */
+  --moog-gradient-knob-body: radial-gradient(circle at 35% 35%, #2a2a2a, #0a0a0a 70%);
+  
+  /* Knob Chrome Center - Multi-stop for metallic effect */
+  --moog-gradient-knob-chrome: radial-gradient(circle at 35% 35%, 
+    #f0f0f0, 
+    #c0c0c0 40%, 
+    #a8a8a8 60%, 
+    #888888);
+  
+  /* Rocker Switch Base - Recessed background */
+  --moog-gradient-rocker-base: linear-gradient(180deg, 
+    #0a0a0a 0%, 
+    #1a1a1a 50%, 
+    #0a0a0a 100%);
+  
+  /* Rocker Bottom Half (OFF state) - Gray gradient */
+  --moog-gradient-rocker-bottom: linear-gradient(135deg, 
+    #3a3a3a 0%, 
+    #2a2a2a 50%, 
+    #1a1a1a 100%);
+  
+  /* White Dividing Lines - Vertical gradient with opacity variation */
+  --moog-gradient-divider: linear-gradient(180deg, 
+    rgba(255, 255, 255, 0.3) 0%,
+    rgba(255, 255, 255, 0.6) 20%,
+    rgba(255, 255, 255, 0.7) 50%,
+    rgba(255, 255, 255, 0.6) 80%,
+    rgba(255, 255, 255, 0.3) 100%);
+  
+  /* ==================== MULTI-LAYER SHADOWS ==================== */
+  
+  /* Knob - Complete 3D depth effect */
+  --moog-shadow-knob: 
+    0 3px 6px rgba(0, 0, 0, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5),
+    inset 0 1px 2px rgba(255, 255, 255, 0.15);
+  
+  /* Knob Chrome Center - Metallic depth */
+  --moog-shadow-knob-center: 
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.3);
+  
+  /* LCD Display - Deep recessed with glow */
+  --moog-shadow-lcd: 
+    inset 0 3px 6px rgba(0, 0, 0, 0.9),
+    inset 0 1px 2px rgba(0, 0, 0, 0.7),
+    inset 2px 2px 4px rgba(0, 0, 0, 0.6),
+    inset -2px -2px 4px rgba(255, 255, 255, 0.03),
+    inset 0 0 8px rgba(255, 51, 51, 0.3),
+    0 1px 0 rgba(255, 255, 255, 0.05),
+    0 -1px 0 rgba(0, 0, 0, 0.5);
+  
+  /* LCD Text Glow - Red LED effect */
+  --moog-shadow-lcd-text: 0 0 4px rgba(255, 51, 51, 0.8);
+  
+  /* Panel Inset - Deep recessed into wood frame */
+  --moog-shadow-panel-inset: 
+    inset 0 4px 12px rgba(0, 0, 0, 0.8),
+    inset 0 -2px 8px rgba(0, 0, 0, 0.6),
+    inset 2px 0 8px rgba(0, 0, 0, 0.5),
+    inset -2px 0 8px rgba(0, 0, 0, 0.5),
+    inset 0 1px 2px rgba(0, 0, 0, 0.9),
+    0 2px 4px rgba(0, 0, 0, 0.3);
+  
+  /* Wood Frame - Outer shadow with inner bevel */
+  --moog-shadow-wood-frame: 
+    0 12px 40px rgba(0, 0, 0, 0.6),
+    inset 0 2px 6px rgba(0, 0, 0, 0.4),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.3);
+  
+  /* Rocker Switch Base - Recessed housing */
+  --moog-shadow-rocker-base: 
+    inset 0 3px 8px rgba(0, 0, 0, 0.9),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.05),
+    0 2px 4px rgba(0, 0, 0, 0.6);
+  
+  /* Rocker Half Raised (unpressed) */
+  --moog-shadow-rocker-half-raised: 
+    0 3px 6px rgba(0, 0, 0, 0.5),
+    inset 0 2px 3px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+  
+  /* Rocker Half Pressed (depressed) */
+  --moog-shadow-rocker-half-pressed: 
+    inset 0 3px 6px rgba(0, 0, 0, 0.6),
+    inset 0 1px 2px rgba(255, 255, 255, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.4);
+  
+  /* White Dividing Line Glow */
+  --moog-shadow-divider-glow: 
+    0 0 4px rgba(255, 255, 255, 0.4),
+    0 0 2px rgba(255, 255, 255, 0.6);
+  
+  /* ==================== COMPONENT-SPECIFIC VALUES ==================== */
+  
+  /* Rocker Switch Dimensions */
+  --moog-rocker-width: 40px;
+  --moog-rocker-height: 60px;
+  --moog-rocker-border-radius: 4px;
+  --moog-rocker-half-height: calc(50% - 3px);
+  --moog-rocker-inset: 2px;
+  
+  /* Rocker Switch Positioning (relative to OSC 3 row) */
+  --moog-rocker-left-offset: -70px;
+  --moog-rocker-top-offset: 18px;
+  
+  /* Knob Dimensions */
+  --moog-knob-md-size: 48px;
+  --moog-knob-center-size: 20px;
+  --moog-knob-indicator-width: 2px;
+  --moog-knob-indicator-height: 18px;
+  --moog-knob-indicator-offset: 4px;
+  
+  /* Control Column Layout */
+  --moog-control-flex-basis: 0;
+  --moog-control-flex-grow: 1;
+  --moog-control-flex-shrink: 1;
+  --moog-control-min-width: 120px;
+  --moog-control-max-width: 160px;
+  
+  /* Panel Padding (accommodates switch positioning) */
+  --moog-panel-padding-top: 40px;
+  --moog-panel-padding-bottom: 40px;
+  --moog-panel-padding-left: 130px;
+  --moog-panel-padding-right: 35px;
+  
+  /* White Dividing Lines Positioning */
+  --moog-divider-left-offset: 35px;
+  --moog-divider-right-offset: 10px;
+  --moog-divider-width: 2px;
+  --moog-divider-top-extend: -25px;
+  --moog-divider-bottom-extend: -25px;
+  
+  /* Oscillator Bank Spacing */
+  --moog-oscillator-row-gap: 12px;
+  --moog-oscillator-padding-top: 18px;
+  
+  /* LCD Display */
+  --moog-lcd-padding-vertical: 6px;
+  --moog-lcd-padding-horizontal: 10px;
+  --moog-lcd-margin-top: 2px;
+  --moog-lcd-border-width: 1px;
+  
+  /* ==================== STIPPLED TEXTURE ==================== */
+  
+  /* Matte Black Stippled Panel Texture */
+  --moog-texture-stippled: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2.5' numOctaves='6' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1.0'/%3E%3C/svg%3E");
+  
+  /* ==================== 3D TRANSFORMS ==================== */
+  
+  /* Rocker Switch State Transforms */
+  --moog-rocker-pressed-rotate: rotateX(12deg);
+  --moog-rocker-pressed-translate: translateY(2px);
+  --moog-rocker-raised-rotate: rotateX(-8deg);
+  --moog-rocker-raised-translate: translateY(-1px);
+  
+  /* Rocker Bottom Transforms */
+  --moog-rocker-bottom-pressed-translate-y: -2px;
+  --moog-rocker-bottom-raised-translate-y: -1px;
+  
+  /* ==================== Z-INDEX LAYERS ==================== */
+  
+  --moog-z-panel-content: 1;
+  --moog-z-divider: 10;
+  --moog-z-rocker-divider: 5;
+  --moog-z-knob-indicator: 2;
+}
+
+/* ==================== HOVER & INTERACTION STATES ==================== */
+
+/* Brightness increase on hover */
+.moog-hover-brighten:hover {
+  filter: brightness(1.1);
+}
+
+/* Knob rotation - use inline style with --rotation variable */
+.moog-knob-indicator {
+  transform: translateX(-50%) rotate(var(--rotation, 0deg));
+  transform-origin: var(--moog-knob-indicator-transform-origin, center 20px);
+}
+
+/* ==================== BASE COMPONENT CLASSES ==================== */
+
+/**
+ * Wood Frame Container
+ * Outer cabinet with wood texture background
+ */
+.moog-wood-frame {
+  background-color: #523400;
+  padding: 70px;
+  box-shadow: var(--moog-shadow-wood-frame);
+  position: relative;
+  overflow: hidden;
+}
+
+/**
+ * Main Control Panel
+ * Matte black panel recessed into wood frame
+ */
+.moog-panel {
+  background: #1a1a1a;
+  padding: 40px 0;
+  position: relative;
+  margin: -15px 0;
+  display: flex;
+  justify-content: center;
+  box-shadow: var(--moog-shadow-panel-inset);
+}
+
+/**
+ * Panel Content Wrapper
+ * Inner content area with white dividing lines
+ */
+.moog-panel-content {
+  position: relative;
+  width: fit-content;
+  padding: 0 var(--moog-panel-padding-right) 0 var(--moog-panel-padding-left);
+  overflow: visible;
+}
+
+/**
+ * White Dividing Lines (Left & Right)
+ * Applied via ::before and ::after pseudo-elements
+ */
+.moog-panel-content::after,
+.moog-panel-content::before {
+  content: '';
+  position: absolute;
+  top: var(--moog-divider-top-extend);
+  bottom: var(--moog-divider-bottom-extend);
+  width: var(--moog-divider-width);
+  background: var(--moog-gradient-divider);
+  box-shadow: var(--moog-shadow-divider-glow);
+  z-index: var(--moog-z-divider);
+}
+
+.moog-panel-content::before {
+  left: var(--moog-divider-left-offset);
+}
+
+.moog-panel-content::after {
+  right: var(--moog-divider-right-offset);
+}
+
+/**
+ * Stippled Texture Overlay
+ * Matte black finish for oscillator bank
+ */
+.moog-stippled-texture::before {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  background-image: var(--moog-texture-stippled);
+  pointer-events: none;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+  z-index: var(--moog-z-panel-content);
+}
+
+/**
+ * Section Header
+ * Large centered header (e.g., "OSCILLATOR BANK")
+ */
+.moog-section-header {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-align: center;
+  margin-top: 32px;
+  margin-bottom: 0;
+}
+
+/**
+ * Oscillator Bank Container
+ * Vertical stack of oscillator rows
+ */
+.moog-oscillator-bank {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moog-oscillator-row-gap);
+  margin-top: 24px;
+}
+
+/**
+ * Oscillator Row
+ * Horizontal row with evenly-spaced controls
+ */
+.moog-oscillator-row {
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+  padding-top: var(--moog-oscillator-padding-top);
+  width: 100%;
+}
+
+/**
+ * Oscillator Header (e.g., "OSC 1", "OSC 2", "OSC 3")
+ * Positioned above oscillator row
+ */
+.moog-oscillator-header {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-align: center;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/**
+ * OSC 3 Controls Wrapper
+ * Groups OSC 3 knobs separately from rocker switch
+ */
+.moog-osc3-controls {
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  align-items: flex-start;
+  position: relative;
+  justify-content: space-between;
+  width: 100%;
+}
+
+/**
+ * Individual Control Column
+ * Knob + label + LCD display
+ */
+.moog-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  padding-top: 10px;
+  padding-bottom: 4px;
+  flex: var(--moog-control-flex-grow) var(--moog-control-flex-shrink) var(--moog-control-flex-basis);
+  min-width: var(--moog-control-min-width);
+  max-width: var(--moog-control-max-width);
+}
+
+/**
+ * Control Label
+ * Text label above knob
+ */
+.moog-control-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 10px;
+  line-height: 1.2;
+  z-index: 1;
+  position: relative;
+}
+
+/**
+ * Two-line Control Label
+ * For labels that wrap across two lines
+ */
+.moog-control-label-two-line {
+  max-width: 60px;
+  line-height: 1.3;
+}
+
+/**
+ * Knob Wrapper
+ * Container for knob with SVG markers
+ */
+.moog-knob-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+/**
+ * SVG Markers Background
+ * Positioned absolutely behind knob
+ */
+.moog-knob-wrapper svg {
+  position: absolute;
+  pointer-events: none;
+}
+
+/**
+ * Rotary Knob (Medium Size)
+ * Black knob with chrome center and 3D depth
+ */
+.moog-knob {
+  width: var(--moog-knob-md-size);
+  height: var(--moog-knob-md-size);
+  border-radius: 50%;
+  background: var(--moog-gradient-knob-body);
+  position: relative;
+  box-shadow: var(--moog-shadow-knob);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+/**
+ * Knob Chrome Center Cap
+ * Metallic center piece
+ */
+.moog-knob::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--moog-knob-center-size);
+  height: var(--moog-knob-center-size);
+  border-radius: 50%;
+  background: var(--moog-gradient-knob-chrome);
+  transform: translate(-50%, -50%);
+  box-shadow: var(--moog-shadow-knob-center);
+}
+
+/**
+ * Knob Indicator Line
+ * White line showing knob position
+ * Set --rotation CSS variable for angle
+ */
+.moog-knob::before {
+  content: '';
+  position: absolute;
+  top: var(--moog-knob-indicator-offset);
+  left: 50%;
+  width: var(--moog-knob-indicator-width);
+  height: var(--moog-knob-indicator-height);
+  background: #ffffff;
+  border-radius: 1px;
+  transform: translateX(-50%) rotate(var(--rotation, 0deg));
+  transform-origin: center 20px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  z-index: var(--moog-z-knob-indicator);
+}
+
+/**
+ * LCD Value Display
+ * Red LED-style text display
+ */
+.moog-lcd-display {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #FF3333;
+  background: #0a0a0a;
+  text-align: center;
+  margin-top: var(--moog-lcd-margin-top);
+  padding: var(--moog-lcd-padding-vertical) var(--moog-lcd-padding-horizontal);
+  font-family: 'Courier New', 'Courier', monospace;
+  border-radius: 2px;
+  box-shadow: var(--moog-shadow-lcd);
+  text-shadow: var(--moog-shadow-lcd-text);
+  border: var(--moog-lcd-border-width) solid #000000;
+  border-top-color: #0a0a0a;
+  border-left-color: #0a0a0a;
+  border-right-color: #1a1a1a;
+  border-bottom-color: #1a1a1a;
+  min-width: 65px;
+  box-sizing: border-box;
+}
+
+/**
+ * Rocker Switch Control Container
+ * Absolutely positioned switch with label and LCD
+ */
+.moog-rocker-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  left: var(--moog-rocker-left-offset);
+  top: var(--moog-rocker-top-offset);
+}
+
+/**
+ * Rocker Switch Label
+ * Small text above switch
+ */
+.moog-rocker-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-align: center;
+  max-width: 80px;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+/**
+ * Rocker Switch Housing
+ * Depressable backlit switch housing (recessed panel)
+ */
+.moog-rocker-switch {
+  width: var(--moog-rocker-width);
+  height: var(--moog-rocker-height);
+  background: radial-gradient(ellipse at center, #2a2a2a 0%, #0a0a0a 70%);
+  border-radius: 0;
+  position: relative;
+  box-shadow: 
+    inset 0 2px 8px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.03);
+  border: 1px solid #000000;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+/**
+ * Backlight Glow (bulb behind the switch)
+ * Small focused hot spot at center where bulb is located
+ */
+.moog-rocker-switch::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40%;
+  height: 40%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at center, 
+    rgba(255, 160, 70, 1) 0%,
+    rgba(255, 140, 60, 0.8) 15%, 
+    rgba(255, 120, 50, 0.5) 30%, 
+    rgba(255, 100, 40, 0.2) 45%,
+    rgba(255, 80, 30, 0) 60%);
+  opacity: 0.3;
+  transition: opacity 0.2s ease, width 0.2s ease, height 0.2s ease;
+  z-index: 1;
+  filter: blur(2px);
+}
+
+/**
+ * Switch Button Face (translucent ribbed plastic over bulb)
+ * Depressable button with horizontal ribbed texture
+ */
+.moog-rocker-bottom {
+  position: absolute;
+  inset: 6px;
+  background: 
+    repeating-linear-gradient(
+      0deg,
+      rgba(220, 110, 55, 0.3) 0px,
+      rgba(200, 100, 50, 0.25) 1px,
+      rgba(180, 90, 45, 0.3) 2px,
+      rgba(200, 100, 50, 0.25) 3px
+    ),
+    linear-gradient(135deg, 
+      rgba(200, 100, 50, 0.7) 0%, 
+      rgba(180, 90, 45, 0.6) 50%, 
+      rgba(160, 80, 40, 0.7) 100%);
+  border-radius: 0;
+  box-shadow: 
+    0 3px 6px rgba(0, 0, 0, 0.5),
+    inset 0 1px 2px rgba(255, 255, 255, 0.3),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+  border: 1px solid rgba(255, 140, 66, 0.4);
+  z-index: 2;
+}
+
+/**
+ * Switch Button Highlight (gives translucent plastic appearance)
+ */
+.moog-rocker-bottom::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 40%;
+  background: linear-gradient(180deg, 
+    rgba(255, 255, 255, 0.4) 0%, 
+    rgba(255, 255, 255, 0) 100%);
+  border-radius: 0;
+  transition: opacity 0.2s ease;
+}
+
+/**
+ * Rocker Switch ON State (Pressed In)
+ * Button depressed close to bulb, light floods through translucent plastic
+ */
+.moog-rocker-switch.on::before {
+  opacity: 1;
+  width: 85%;
+  height: 85%;
+  background: radial-gradient(circle at center, 
+    rgba(255, 180, 90, 1) 0%,
+    rgba(255, 160, 80, 1) 10%, 
+    rgba(255, 140, 70, 0.9) 25%, 
+    rgba(255, 120, 60, 0.6) 40%,
+    rgba(255, 100, 50, 0.3) 55%,
+    rgba(255, 80, 40, 0) 70%);
+  filter: blur(1px);
+}
+
+.moog-rocker-switch.on .moog-rocker-bottom {
+  inset: 8px 6px 4px 6px;
+  background: 
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 180, 100, 0.4) 0px,
+      rgba(255, 160, 90, 0.35) 1px,
+      rgba(255, 140, 80, 0.4) 2px,
+      rgba(255, 160, 90, 0.35) 3px
+    ),
+    linear-gradient(135deg, 
+      rgba(255, 160, 90, 0.98) 0%, 
+      rgba(255, 140, 70, 0.95) 50%, 
+      rgba(240, 120, 50, 0.98) 100%);
+  box-shadow: 
+    inset 0 2px 6px rgba(0, 0, 0, 0.4),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 180, 100, 0.6);
+}
+
+.moog-rocker-switch.on .moog-rocker-bottom::after {
+  opacity: 0.8;
+}
+
+/**
+ * Rocker Switch OFF State (Popped Out)
+ * Button raised far from bulb, only faint hot spot visible through center
+ */
+.moog-rocker-switch.off::before {
+  opacity: 0.7;
+  width: 35%;
+  height: 35%;
+  background: radial-gradient(circle at center, 
+    rgba(255, 200, 100, 1) 0%,
+    rgba(255, 180, 80, 1) 8%,
+    rgba(255, 160, 70, 0.8) 15%, 
+    rgba(255, 140, 60, 0.5) 25%, 
+    rgba(255, 120, 50, 0.2) 40%,
+    rgba(255, 100, 40, 0) 55%);
+  filter: blur(1px);
+}
+
+.moog-rocker-switch.off .moog-rocker-bottom {
+  inset: 6px;
+  background: 
+    repeating-linear-gradient(
+      0deg,
+      rgba(200, 120, 80, 0.3) 0px,
+      rgba(180, 110, 70, 0.25) 1px,
+      rgba(160, 100, 60, 0.3) 2px,
+      rgba(180, 110, 70, 0.25) 3px
+    ),
+    radial-gradient(circle at center, 
+      rgba(255, 160, 80, 0.8) 0%,
+      rgba(240, 140, 70, 0.6) 12%,
+      rgba(220, 120, 60, 0.4) 20%,
+      rgba(200, 100, 50, 0.3) 30%,
+      rgba(180, 80, 45, 0.2) 45%,
+      rgba(160, 70, 40, 0.15) 60%,
+      rgba(140, 60, 35, 0.1) 80%);
+  box-shadow: 
+    0 3px 6px rgba(0, 0, 0, 0.5),
+    inset 0 1px 2px rgba(255, 255, 255, 0.3),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.moog-rocker-switch.off .moog-rocker-bottom::after {
+  opacity: 0.3;
+}
+
+/**
+ * Rocker Switch LCD State Display
+ * Shows ON/OFF text below switch
+ */
+.moog-rocker-lcd {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #FF3333;
+  background: #0a0a0a;
+  text-align: center;
+  padding: 4px 8px;
+  font-family: 'Courier New', 'Courier', monospace;
+  border-radius: 2px;
+  min-width: 40px;
+  box-shadow: var(--moog-shadow-lcd);
+  text-shadow: var(--moog-shadow-lcd-text);
+  border: 1px solid #000000;
+  border-top-color: #0a0a0a;
+  border-left-color: #0a0a0a;
+  border-right-color: #1a1a1a;
+  border-bottom-color: #1a1a1a;
+}
+
