@@ -111,13 +111,18 @@
 					osc.type = 'sawtooth';
 				}
 			} else {
-                osc.type = params.type as OscillatorType;
-            }
+				osc.type = params.type as OscillatorType;
+			}
 			// Default to 16' if not set
 			const range = params.range || 16;
 			const multiplier = rangeMultipliers[range] || 1;
-			// Calculate oscillator frequency: base freq * multiplier
-			osc.frequency.value = freq * multiplier;
+			// OSC3 control: if OFF, set OSC 3 to LFO frequency
+			if (i === 2 && typeof window !== 'undefined' && window.osc3Control === false) {
+				osc.frequency.value = 6; // LFO mode (6 Hz)
+			} else {
+				// Calculate oscillator frequency: base freq * multiplier
+				osc.frequency.value = freq * multiplier;
+			}
 			osc.detune.value = typeof params.detune === 'number' ? params.detune : 0;
 			gain.gain.value = params.gain || 0.2;
 			osc.connect(gain).connect(audioCtx.destination);
