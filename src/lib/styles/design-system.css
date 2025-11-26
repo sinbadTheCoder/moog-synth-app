@@ -152,12 +152,12 @@
   --moog-divider-left-offset: 35px;
   --moog-divider-right-offset: 10px;
   --moog-divider-width: 2px;
-  --moog-divider-top-extend: -25px;
-  --moog-divider-bottom-extend: -25px;
+  --moog-divider-top-extend: 0px; /* Changed from -25px to keep within panel-content */
+  --moog-divider-bottom-extend: 0px; /* Changed from -25px to keep within panel-content */
   
   /* Oscillator Bank Spacing */
-  --moog-oscillator-row-gap: 12px;
-  --moog-oscillator-padding-top: 18px;
+  --moog-oscillator-row-gap: 8px; /* Reduced from 12px to reclaim space for keyboard */
+  --moog-oscillator-padding-top: 12px; /* Reduced from 18px to reclaim space for keyboard */
   
   /* LCD Display */
   --moog-lcd-padding-vertical: 6px;
@@ -223,12 +223,24 @@
  */
 .moog-panel {
   background: #1a1a1a;
-  padding: 40px 0;
+  padding: 20px 0; /* Reduced from 40px to give more space to keyboard */
   position: relative;
-  margin: -15px 0;
+  margin: 0; /* Changed from -15px 0 to prevent overlap with keyboard */
   display: flex;
   justify-content: center;
   box-shadow: var(--moog-shadow-panel-inset);
+}
+
+/* Apply stippled texture to entire panel */
+.moog-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--moog-texture-stippled);
+  pointer-events: none;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+  z-index: var(--moog-z-panel-content);
 }
 
 /**
@@ -269,16 +281,10 @@
 /**
  * Stippled Texture Overlay
  * Matte black finish for oscillator bank
+ * NOTE: Stippled texture now applied to .moog-panel, this class no longer needed
  */
 .moog-stippled-texture::before {
-  content: '';
-  position: absolute;
-  inset: -40px;
-  background-image: var(--moog-texture-stippled);
-  pointer-events: none;
-  opacity: 0.4;
-  mix-blend-mode: overlay;
-  z-index: var(--moog-z-panel-content);
+  content: none;
 }
 
 /**
@@ -292,7 +298,7 @@
   text-transform: uppercase;
   color: #ffffff;
   text-align: center;
-  margin-top: 32px;
+  margin-top: 12px; /* Reduced from 32px to reclaim vertical space */
   margin-bottom: 0;
 }
 
@@ -304,7 +310,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--moog-oscillator-row-gap);
-  margin-top: 24px;
+  margin-top: 16px; /* Reduced from 24px to reclaim space for keyboard */
 }
 
 /**
@@ -314,9 +320,9 @@
 .moog-oscillator-row {
   display: flex;
   flex-direction: row;
-  gap: 0;
+  gap: 40px; /* Fixed gap for consistent spacing */
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: center; /* Center alignment for consistent positioning */
   position: relative;
   padding-top: var(--moog-oscillator-padding-top);
   width: 100%;
@@ -347,11 +353,10 @@
 .moog-osc3-controls {
   display: flex;
   flex-direction: row;
-  gap: 0;
+  gap: 40px; /* Match oscillator row gap */
   align-items: flex-start;
   position: relative;
-  justify-content: space-between;
-  width: 100%;
+  justify-content: center;
 }
 
 /**
@@ -493,8 +498,23 @@
   border-left-color: #0a0a0a;
   border-right-color: #1a1a1a;
   border-bottom-color: #1a1a1a;
-  min-width: 65px;
+  width: 65px; /* Default fixed width */
   box-sizing: border-box;
+}
+
+/* LCD width for range display ("32'", "LO") */
+.moog-lcd-display-range {
+  width: 55px;
+}
+
+/* LCD width for frequency display ("-8.0", "+8.0") */
+.moog-lcd-display-frequency {
+  width: 60px;
+}
+
+/* LCD width for waveform display ("TRI/SAW") */
+.moog-lcd-display-waveform {
+  width: 85px;
 }
 
 /**

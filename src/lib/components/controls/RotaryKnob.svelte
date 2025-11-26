@@ -7,6 +7,8 @@
    * Vertical drag interaction for value changes
    */
   
+  import InfoTooltip from './InfoTooltip.svelte';
+  
   interface KnobProps {
     value: number;
     min?: number;
@@ -18,6 +20,8 @@
     twoLineLabel?: boolean;
     markerType?: 'range' | 'frequency' | 'waveform' | 'none';
     detents?: number[]; // Fixed detent positions (e.g., [2, 4, 8, 16, 32, 64])
+    onchange?: () => void; // Callback when value changes
+    tooltip?: string; // Info tooltip text
   }
   
   let {
@@ -30,7 +34,9 @@
     precision = 0,
     twoLineLabel = false,
     markerType = 'none',
-    detents = []
+    detents = [],
+    onchange,
+    tooltip
   }: KnobProps = $props();
   
   let isDragging = $state(false);
@@ -107,6 +113,14 @@
   
   // Label class
   const labelClass = $derived(twoLineLabel ? 'moog-control-label moog-control-label-two-line' : 'moog-control-label');
+  
+  // LCD display class based on marker type
+  const lcdClass = $derived.by(() => {
+    if (markerType === 'range') return 'moog-lcd-display moog-lcd-display-range';
+    if (markerType === 'frequency') return 'moog-lcd-display moog-lcd-display-frequency';
+    if (markerType === 'waveform') return 'moog-lcd-display moog-lcd-display-waveform';
+    return 'moog-lcd-display';
+  });
   
   // Generate SVG markers based on type
   function generateMarkers(type: string): string {
@@ -264,6 +278,7 @@
   
   // Start drag
   function handlePointerDown(e: PointerEvent) {
+    console.log('Knob pointer down:', label, value);
     isDragging = true;
     startY = e.clientY;
     startValue = value;
@@ -275,6 +290,8 @@
   // Handle drag
   function handlePointerMove(e: PointerEvent) {
     if (!isDragging) return;
+    
+    console.log('Knob dragging:', label);
     
     // If detents are defined, snap to nearest detent
     if (detents.length > 0) {
@@ -290,7 +307,12 @@
       const detentDelta = Math.round(deltaY / detentPixelStep);
       const targetDetentIndex = Math.max(0, Math.min(detents.length - 1, startDetentIndex + detentDelta));
       
-      value = detents[targetDetentIndex];
+      const newValue = detents[targetDetentIndex];
+      console.log(`Knob ${label} (detent): ${value} → ${newValue} (index ${targetDetentIndex})`);
+      if (value !== newValue) {
+        value = newValue;
+        onchange?.();
+      }
       return;
     }
     
@@ -307,7 +329,11 @@
     // Clamp to range
     newValue = Math.max(min, Math.min(max, newValue));
     
-    value = newValue;
+    console.log(`Knob ${label}: ${value} → ${newValue}`);
+    if (value !== newValue) {
+      value = newValue;
+      onchange?.();
+    }
   }
   
   // End drag
@@ -330,12 +356,14 @@
         e.preventDefault();
         if (currentIndex < detents.length - 1) {
           value = detents[currentIndex + 1];
+          onchange?.();
         }
         return;
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
         e.preventDefault();
         if (currentIndex > 0) {
           value = detents[currentIndex - 1];
+          onchange?.();
         }
         return;
       } else if (e.key === 'Home') {
@@ -373,7 +401,12 @@
 
 <div class="moog-control">
   {#if label}
-    <div class={labelClass}>{label}</div>
+    <div class={labelClass}>
+      {label}
+      {#if tooltip}
+        <InfoTooltip text={tooltip} />
+      {/if}
+    </div>
   {/if}
   
   <div class="moog-knob-wrapper">
@@ -400,7 +433,7 @@
     </div>
   </div>
   
-  <div class="moog-lcd-display">{displayValue}</div>
+  <div class="{lcdClass}">{displayValue}</div>
 </div>
 
 <style>
