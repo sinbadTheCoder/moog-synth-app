@@ -1,39 +1,32 @@
 <script lang="ts">
-  /**
-   * Oscillator Row Component
-   * Matches mocks/mockup.html oscillator row styling exactly
-   * 
-   * A single oscillator row with 3 controls (Range, Frequency, Waveform)
-   * Uses design system classes from Phase 2
-   */
-  
   import RotaryKnob from '$lib/components/controls/RotaryKnob.svelte';
   import RockerSwitch from '$lib/components/controls/RockerSwitch.svelte';
-  
-  interface OscillatorRowProps {
-    oscillatorNumber: 1 | 2 | 3;
+
+  // Props
+  let {
+    oscillatorNumber = 1,
+    rangeValue = 32,
+    frequencyValue = 0,
+    waveformValue = 2,
+    controlEnabled = false,
+    websocket = null,
+    synthMode = 'server'
+  }: {
+    oscillatorNumber?: 1 | 2 | 3;
     rangeValue?: number;
     frequencyValue?: number;
     waveformValue?: number;
     controlEnabled?: boolean;
     websocket?: WebSocket | null;
-  }
-  
-  let {
-    oscillatorNumber = 1,
-    rangeValue = $bindable(32),
-    frequencyValue = $bindable(0),
-    waveformValue = $bindable(2),
-    controlEnabled = $bindable(false),
-    websocket = null
-  }: OscillatorRowProps = $props();
-  
+    synthMode?: 'client' | 'server';
+  } = $props();
+
   // Oscillator header text
   const headerText = $derived(`OSCILLATOR-${oscillatorNumber}`);
-  
+
   // Convert range value to backend range index
-  function rangeToIndex(range: number): number {
-    const rangeMap: Record<number, number> = {
+  function rangeToIndex(range: number) {
+    const rangeMap: { [key: number]: number } = {
       2: 4,   // 2' -> index 4
       4: 3,   // 4' -> index 3
       8: 2,   // 8' -> index 2
@@ -43,9 +36,9 @@
     };
     return rangeMap[range] ?? 2; // Default to 8'
   }
-  
+
   // Convert waveform value to backend waveform name
-  function waveformToName(waveform: number): string {
+  function waveformToName(waveform: number) {
     const waveformMap = [
       'triangle',      // 0
       'triangleSawtooth', // 1
@@ -56,15 +49,78 @@
     ];
     return waveformMap[waveform] ?? 'sawtooth';
   }
-  
-  // Send oscillator update to backend
+
+  // Send oscillator update to backend or client synth
   function sendOscillatorUpdate() {
-    if (websocket && websocket.readyState === WebSocket.OPEN) {
-      console.log(`Sending oscillator update: OSC ${oscillatorNumber}`, {
-        range: rangeToIndex(rangeValue),
-        waveform: waveformToName(waveformValue),
-        frequency: frequencyValue
-      });
+    if (synthMode === 'client') {
+      // Update client synth parameters (global oscParams) for ALL notes
+      const waveform = waveformToName(waveformValue);
+      // Map unsupported waveforms to closest supported type
+      let type: MoogOscillatorType;
+      switch (waveformValue) {
+        case 0:
+          type = 'triangle';
+          break;
+        case 1:
+          type = 'triangleSawtooth';
+          break;
+        case 2:
+          type = 'sawtooth';
+          break;
+        case 3:
+          type = 'square';
+          break;
+        case 4:
+          type = 'pulseWide';
+          break;
+        case 5:
+          type = 'pulseNarrow';
+          break;
+        default:
+          type = 'sawtooth';
+      }
+      const detune = (frequencyValue || 0) * 100; // semitones to cents
+      const gain = 0.2; // fixed for now, could be mapped from range
+      window.oscParams = window.oscParams || {};
+      // Only update this oscillator's bank note
+      const bankNotes = [60, 64, 67];
+      const note = bankNotes[(oscillatorNumber ?? 1) - 1];
+      window.oscParams[note] = { type: type as OscillatorType, detune, gain, range: rangeValue };
+      console.log(`[OscillatorRow] Updated oscParams for note ${note}:`, window.oscParams[note], 'waveformValue:', waveformValue);
+
+      // Real-time update: update all active oscillators for held notes
+      if (typeof window !== 'undefined' && window.__synthOscillators) {
+        const oscMap = window.__synthOscillators;
+        // For each held note, update the corresponding oscillator in the bank
+        Object.keys(oscMap).forEach((noteKey) => {
+          const oscArr = oscMap[Number(noteKey)];
+          if (Array.isArray(oscArr)) {
+            const idx = (oscillatorNumber ?? 1) - 1;
+            const osc = oscArr[idx];
+            if (osc) {
+              if (["sine", "triangle", "sawtooth", "square"].includes(type)) {
+                try { osc.type = type as OscillatorType; } catch {}
+              } else {
+                // Use custom PeriodicWave for special types
+                if (typeof window !== 'undefined' && window.getPeriodicWave) {
+                  const wave = window.getPeriodicWave(type);
+                  if (wave) {
+                    try { osc.setPeriodicWave(wave); } catch {}
+                  }
+                }
+              }
+              try { osc.detune.value = detune; } catch {}
+              // Gain is managed by GainNode, not OscillatorNode
+              // Update frequency with range
+              const baseFreq = 440 * Math.pow(2, (parseInt(noteKey) - 69) / 12);
+              const rangeMultipliers: { [key: number]: number } = { 32: 0.5, 16: 1, 8: 2, 4: 4, 2: 8 };
+              const multiplier = rangeMultipliers[rangeValue] || 1;
+              try { osc.frequency.value = baseFreq * multiplier; } catch {}
+            }
+          }
+        });
+      }
+    } else if (websocket && websocket.readyState === WebSocket.OPEN) {
       websocket.send(JSON.stringify({
         type: 'oscillatorUpdate',
         osc: oscillatorNumber,
@@ -74,21 +130,24 @@
       }));
     }
   }
-  
+
   // Called when any control value changes
   function handleValueChange() {
-    console.log(`OSC ${oscillatorNumber}: Value changed - range=${rangeValue}, waveform=${waveformValue}, freq=${frequencyValue}`);
     sendOscillatorUpdate();
   }
-  
+
   // Called when OSC 3 control changes
   function handleOsc3ControlChange() {
-    if (oscillatorNumber === 3 && websocket && websocket.readyState === WebSocket.OPEN) {
-      console.log(`OSC 3 Control: ${controlEnabled}`);
-      websocket.send(JSON.stringify({
-        type: 'osc3Control',
-        control: controlEnabled
-      }));
+    if (oscillatorNumber === 3) {
+      if (synthMode === 'client') {
+        // For demo, just log or set a global flag
+        window.osc3Control = controlEnabled;
+      } else if (websocket && websocket.readyState === WebSocket.OPEN) {
+        websocket.send(JSON.stringify({
+          type: 'osc3Control',
+          control: controlEnabled
+        }));
+      }
     }
   }
 </script>
